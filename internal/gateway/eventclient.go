@@ -105,7 +105,7 @@ type EvtConfig struct {
 	BotToken   string
 	HTTPClient *http.Client
 
-	// newConn creates the transport for every new connection; defaults to nhooyr over HTTPClient
+	// newConn creates the transport for every new connection; defaults to coder/websocket over HTTPClient
 	newConn func() (sessionConn, error)
 
 	// timeouts overrides the per-client timeouts; zero fields keep their default

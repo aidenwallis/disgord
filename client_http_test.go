@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/aidenwallis/disgord/internal/httd"
-	"nhooyr.io/websocket"
+	"github.com/coder/websocket"
 )
 
 type roundTripperFunc func(*http.Request) (*http.Response, error)

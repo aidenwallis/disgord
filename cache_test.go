@@ -1058,10 +1058,10 @@ func TestBasicCache_GuildMembers(t *testing.T) {
 					t.Fatalf(ref+"is nil", m.id)
 				}
 				if member.UserID != m.id {
-					t.Errorf(ref + "is missing user id")
+					t.Error(ref + "is missing user id")
 				}
 				if member.Nick != m.nick {
-					t.Errorf(ref + "incorrect nickname")
+					t.Error(ref + "incorrect nickname")
 				}
 			}
 		}
@@ -1076,10 +1076,10 @@ func TestBasicCache_GuildMembers(t *testing.T) {
 					t.Fatalf(ref+"is nil", m.id)
 				}
 				if user.ID != m.id {
-					t.Errorf(ref + "is missing user id")
+					t.Error(ref + "is missing user id")
 				}
 				if user.Username != m.username {
-					t.Errorf(ref + "incorrect username")
+					t.Error(ref + "incorrect username")
 				}
 			}
 		}

@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"nhooyr.io/websocket"
+	"github.com/coder/websocket"
 )
 
 // initDefaultTransport makes http.DefaultTransport set up HTTP/2 like its first request would, which adds h2 to

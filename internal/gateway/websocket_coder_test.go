@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coder/websocket"
 	"go.uber.org/atomic"
-	"nhooyr.io/websocket"
 )
 
 // partialFramePeer completes a websocket upgrade by hand and, once told to, sends the header of a 100 byte binary
@@ -67,7 +67,7 @@ func openSessionConn(t *testing.T, url string, closeTimeout time.Duration) sessi
 	return conn
 }
 
-// Review item 1: nhooyr's close handshake discards a partially received frame without a deadline; the wrapper
+// Review item 1: the close handshake discards a partially received frame without a deadline; the wrapper
 // bounds it and force-closes the connection.
 func TestSessionConnCloseBoundedOnPartialFrame(t *testing.T) {
 	peer := newPartialFramePeer(t)
@@ -92,7 +92,7 @@ func TestSessionConnCloseBoundedOnPartialFrame(t *testing.T) {
 }
 
 // gatedReadConn holds the session's receiver before it enters Read until the close handshake finished, so the
-// close handshake wins nhooyr's read lock (a receiver still busy with a dispatch when teardown starts).
+// close handshake wins the library's read lock (a receiver still busy with a dispatch when teardown starts).
 type gatedReadConn struct {
 	sessionConn
 	enteredRead  chan struct{}
@@ -157,7 +157,7 @@ func TestTeardownBoundedOnStalledPartialFrame(t *testing.T) {
 	}
 }
 
-// Known limitation (review Astra#2, not fixed): when nhooyr's Close wins the read lock it consumes the peer's
+// Known limitation (review Astra#2, not fixed): when the library's Close wins the read lock it consumes the peer's
 // close frame and the code is lost. The next connection reads the fatal code normally and the shard stops.
 func TestFatalCloseLostDuringCloseStopsOnNextAttempt(t *testing.T) {
 	var accepted atomic.Int32

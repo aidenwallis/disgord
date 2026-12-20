@@ -3,8 +3,8 @@
 
 package gateway
 
-// Fake Discord gateway built on httptest + nhooyr (server side). It drives the real EvtClient over the real
-// nhooyr transport (websocket_nhooyr.go). Ported from the reproduction harness used to confirm the original
+// Fake Discord gateway built on httptest + coder/websocket (server side). It drives the real EvtClient over the real
+// coder/websocket transport (websocket_coder.go). Ported from the reproduction harness used to confirm the original
 // "connected but dead" shard bugs.
 
 import (
@@ -24,8 +24,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coder/websocket"
 	"go.uber.org/atomic"
-	"nhooyr.io/websocket"
 
 	"github.com/aidenwallis/disgord/internal/gateway/cmd"
 )
@@ -339,7 +339,7 @@ func (gw *fakeGateway) handle(w http.ResponseWriter, r *http.Request) {
 		code := gw.closeAfterWSCode.Load()
 		gw.log.Server("conn #%d -> close frame %d right after WS upgrade, before Hello (injected)", fc.idx, code)
 		fc.closeWith(int(code), "injected")
-		fc.readLoop() // let nhooyr process the close handshake
+		fc.readLoop() // let coder/websocket process the close handshake
 		return
 	}
 
@@ -701,7 +701,7 @@ func waitFor(timeout time.Duration, cond func() bool) bool {
 }
 
 // ---------------------------------------------------------------------------
-// client harness (real EvtClient, real nhooyr transport)
+// client harness (real EvtClient, real coder/websocket transport)
 // ---------------------------------------------------------------------------
 
 type testConsumer struct {

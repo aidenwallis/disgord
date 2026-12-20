@@ -108,7 +108,7 @@ func (sc *scriptConn) Read(ctx context.Context) ([]byte, error) {
 		sc.mu.Lock()
 		code := sc.closeCode
 		sc.mu.Unlock()
-		// like nhooyr: after we sent a close frame, reads report our own close code
+		// like coder/websocket: after we sent a close frame, reads report our own close code
 		return nil, &CloseErr{code: code, info: fmt.Sprintf("sent close frame: %d", code)}
 	case <-ctx.Done():
 		return nil, context.Canceled
