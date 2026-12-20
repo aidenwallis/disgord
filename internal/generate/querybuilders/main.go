@@ -10,8 +10,8 @@ import (
 	"strings"
 	"text/template"
 
-	"k8s.io/gengo/parser"
-	"k8s.io/gengo/types"
+	"k8s.io/gengo/v2/parser"
+	"k8s.io/gengo/v2/types"
 )
 
 const (
@@ -22,11 +22,11 @@ var noStruct struct{}
 
 func DisgordTypes(whitelist ...types.Kind) (typesList []*types.Type, p *types.Package, err error) {
 	builder := parser.New()
-	if err := builder.AddDir(PKGName); err != nil {
+	if err := builder.LoadPackages(PKGName); err != nil {
 		return nil, nil, fmt.Errorf("unable to add disgord package to gengo-parser builder. %w", err)
 	}
 
-	universe, err := builder.FindTypes()
+	universe, err := builder.NewUniverse()
 	if err != nil {
 		return nil, nil, fmt.Errorf("unable to find types for disgord package. %w", err)
 	}
@@ -116,11 +116,11 @@ func main() {
 	entries.Sort()
 
 	entries.SetPackageName("disgord")
-	makeFile(entries, pkg.SourcePath+"/internal/generate/querybuilders/disgord_QueryBuilderNop.gotpl", pkg.SourcePath+"/query_builders_nop_gen.go")
+	makeFile(entries, pkg.Dir+"/internal/generate/querybuilders/disgord_QueryBuilderNop.gotpl", pkg.Dir+"/query_builders_nop_gen.go")
 
 	for _, pkgName := range []string{"disgordtest"} {
-		templateFile := fmt.Sprintf("%s/internal/generate/querybuilders/%s_QueryBuilderNop.gotpl", pkg.SourcePath, pkgName)
-		destinationFile := fmt.Sprintf("%s/%s/query_builders_nop_gen.go", pkg.SourcePath, pkgName)
+		templateFile := fmt.Sprintf("%s/internal/generate/querybuilders/%s_QueryBuilderNop.gotpl", pkg.Dir, pkgName)
+		destinationFile := fmt.Sprintf("%s/%s/query_builders_nop_gen.go", pkg.Dir, pkgName)
 		entries.SetPackageName(pkgName)
 		makeFile(entries, templateFile, destinationFile)
 	}
@@ -175,7 +175,7 @@ func (t *TypeWrapper) init() {
 			continue
 		}
 
-		returnType := m.Signature.Results[0].Name.Name
+		returnType := m.Signature.Results[0].Type.Name.Name
 		if name == "WithContext" {
 			t.hasContext = true
 			t.withContextReturnType = returnType
@@ -256,7 +256,7 @@ func (f *FieldWrapper) MethodName() string {
 func (f *FieldWrapper) Parameters() string {
 	var params []*Type
 	for _, p := range f.Type.Signature.Parameters {
-		params = append(params, &Type{p, false})
+		params = append(params, &Type{p.Type, false})
 	}
 	if len(params) == 0 {
 		return ""
@@ -278,7 +278,7 @@ func (f *FieldWrapper) Parameters() string {
 func (f *FieldWrapper) ReturnTypes() string {
 	var results []*Type
 	for _, p := range f.Type.Signature.Results {
-		results = append(results, &Type{p, false})
+		results = append(results, &Type{p.Type, false})
 	}
 	s := ""
 	for _, result := range results {
@@ -301,7 +301,7 @@ func (f *FieldWrapper) ReturnValues() string {
 		if nils != "" {
 			nils += ", "
 		}
-		nils += ZeroValue(&TypeWrapper{Type: result})
+		nils += ZeroValue(&TypeWrapper{Type: result.Type})
 	}
 	return nils
 }
@@ -502,12 +502,12 @@ func TypeToLiteral(ctx *Context, t *Type) string {
 func FuncToLiteral(ctx *Context, t *types.Signature) string {
 	var parameters []string
 	for _, p := range t.Parameters {
-		parameters = append(parameters, TypeToLiteral(ctx, &Type{p, false}))
+		parameters = append(parameters, TypeToLiteral(ctx, &Type{p.Type, false}))
 	}
 
 	var returnVals []string
 	for _, r := range t.Results {
-		returnVals = append(returnVals, TypeToLiteral(ctx, &Type{r, false}))
+		returnVals = append(returnVals, TypeToLiteral(ctx, &Type{r.Type, false}))
 	}
 
 	var returnStmt string
