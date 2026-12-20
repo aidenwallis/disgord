@@ -25,8 +25,9 @@ type session struct {
 	c   *EvtClient
 	run *run
 
-	// readCtx is only cancelled during teardown, after the close frame was sent; cancelling it earlier makes
-	// nhooyr send 1008 itself. workCtx is cancelled by fail() and stops the writer, heartbeats and forwarding.
+	// readCtx is only cancelled during teardown, after the close frame was sent; cancelling it earlier makes the
+	// websocket library drop the connection itself. workCtx is cancelled by fail() and stops the writer, heartbeats
+	// and forwarding.
 	readCtx    context.Context
 	readCancel context.CancelFunc
 	workCtx    context.Context

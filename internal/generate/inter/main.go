@@ -16,8 +16,8 @@ import (
 	"sync"
 	"text/template"
 
-	"k8s.io/gengo/parser"
-	"k8s.io/gengo/types"
+	"k8s.io/gengo/v2/parser"
+	"k8s.io/gengo/v2/types"
 
 	"github.com/aidenwallis/disgord/internal/generate/blankvar"
 )
@@ -47,11 +47,11 @@ var (
 
 func RelevantTypes() (typesList []*types.Type, err error) {
 	builder := parser.New()
-	if err := builder.AddDir(PKGName); err != nil {
+	if err := builder.LoadPackages(PKGName); err != nil {
 		return nil, fmt.Errorf("unable to add disgord package to gengo-parser builder. %w", err)
 	}
 
-	universe, err := builder.FindTypes()
+	universe, err := builder.NewUniverse()
 	if err != nil {
 		return nil, fmt.Errorf("unable to find types for disgord package. %w", err)
 	}
@@ -243,7 +243,7 @@ func (f *FieldWrapper) Resetable() bool {
 	}
 
 	typeImplementations := f.Type.typeImplementations
-	if interfaces, ok := typeImplementations[f.TypeName()]; ok {
+	if interfaces, ok := typeImplementations[f.resolvedTypeName()]; ok {
 		for _, inter := range interfaces {
 			if inter == "Reseter" {
 				return true
@@ -286,6 +286,23 @@ func (f *FieldWrapper) ZeroValue() (v string) {
 
 func (f *FieldWrapper) TypeName() string {
 	return f.Type.TypeName()
+}
+
+// resolvedTypeName is TypeName with aliases resolved, eg. *PartialEmoji => *Emoji, so that a field typed with an
+// alias is matched against the interfaces implemented by the aliased type.
+func (f *FieldWrapper) resolvedTypeName() string {
+	unalias := func(t *types.Type) *types.Type {
+		for t != nil && t.Kind == types.Alias && t.Underlying != nil {
+			t = t.Underlying
+		}
+		return t
+	}
+
+	t := unalias(f.Type.Type)
+	if t.Kind == types.Pointer && t.Elem != nil {
+		t = unalias(t.Elem)
+	}
+	return (&TypeWrapper{Type: t}).TypeName()
 }
 
 func (f *FieldWrapper) IsSlice() bool {

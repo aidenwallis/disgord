@@ -15,7 +15,7 @@ import (
 	"github.com/aidenwallis/disgord/internal/gateway/cmd"
 )
 
-// Gateway scenarios against the fake gateway (real nhooyr transport, real event client). Numbers refer to the
+// Gateway scenarios against the fake gateway (real coder/websocket transport, real event client). Numbers refer to the
 // test plan. Scenarios marked "base: FAIL" wedged the shard permanently on 31d7afb.
 
 func newScenario(t *testing.T, hbMs int64) *fakeGateway {

@@ -1,4 +1,4 @@
-FROM golang:1.18
+FROM golang:1.26
 MAINTAINER https://github.com/andersfylling
 WORKDIR /build
 COPY cmd/dockermain.go /build

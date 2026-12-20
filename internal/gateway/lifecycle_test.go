@@ -728,7 +728,7 @@ func TestLifecycle38_Op1SpamRespondsOrReconnects(t *testing.T) {
 		assertOutboundBudget(t, rec.of(id), to.outboundWindow, to.outboundLimit)
 	}
 	reconnected := ss.d.count() > 1
-	exhausted := ss.log.Count("a requested heartbeat can not be answered") > 0
+	exhausted := ss.log.Count("outbound rate limit exhausted") > 0 // a requested or the next scheduled heartbeat
 	var beats int
 	for _, f := range rec.of(0) {
 		if f.op == int(opcode.EventHeartbeat) {

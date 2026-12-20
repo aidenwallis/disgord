@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coder/websocket"
 	"go.uber.org/atomic"
-	"nhooyr.io/websocket"
 
 	"github.com/aidenwallis/disgord/internal/gateway"
 )

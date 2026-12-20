@@ -8,18 +8,18 @@ on:
 jobs:
   integration-tests:
     name: Integration tests & code coverage
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
-        go: ['1.19']
+        go: ['1.26']
     steps:
       - name: Setup Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
       - name: Check out code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - name: Get dependencies
@@ -43,15 +43,15 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        go: ['1.19']
+        go: ['1.26']
     steps:
       - name: Setup Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
         id: go
       - name: Check out code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Get dependencies

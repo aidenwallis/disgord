@@ -62,7 +62,7 @@ func createClient(ctx context.Context, conf *Config) (c *Client, err error) {
 	if conf.Logger == nil {
 		conf.Logger = logger.Empty{}
 	}
-	// http.Client.Timeout is fine for websockets as well: nhooyr only applies it to the dial / handshake.
+	// http.Client.Timeout is fine for websockets as well: coder/websocket only applies it to the dial / handshake.
 	defaultClient := DefaultHttpClient
 	if conf.Proxy != nil {
 		// only clients that are not explicitly configured are routed through the proxy
